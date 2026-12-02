@@ -37,7 +37,7 @@ public class Order {
     @Column(name = "order_number", nullable = false, unique = true, updatable = false, length = 30)
     private String orderNumber;
 
-    @Column(name = "member_id", updatable = false)
+    @Column(name = "member_id", updatable = false, nullable = false)
     private Long memberId;
 
     @Column(name = "total_price", nullable = false)

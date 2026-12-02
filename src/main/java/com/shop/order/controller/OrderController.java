@@ -21,7 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "주문", description = "회원/비회원 주문 API")
+@Tag(name = "주문", description = "회원 주문 API")
 @Slf4j
 @RestController
 @RequestMapping("/api/orders")
@@ -62,9 +62,9 @@ public class OrderController {
             @AuthenticationPrincipal AuthPrincipal principal,
             Pageable pageable
     ) {
-        Page<Order> orders = orderService.findOrders(principal.memberId(), pageable);
+        Page<OrderResponse> response = orderService.findOrders(principal.memberId(), pageable);
         return ResponseEntity.ok(
-                CommonResponse.createSuccess(orders.map(OrderResponse::from))
+                CommonResponse.createSuccess(response)
         );
     }
 
@@ -82,10 +82,10 @@ public class OrderController {
             @AuthenticationPrincipal AuthPrincipal principal,
             @PathVariable Long orderId
     ) {
-        Order order = orderService.findOrder(principal.memberId(), orderId);
-//        Delivery delivery = orderService.findDeliveryByOrderId(order.getId());
+        OrderDetailResponse response = orderService.findOrder(principal.memberId(), orderId);
+
         return ResponseEntity.ok(
-                CommonResponse.createSuccess(OrderDetailResponse.from(order))
+                CommonResponse.createSuccess(response)
         );
     }
 
@@ -105,7 +105,7 @@ public class OrderController {
             @PathVariable Long orderId
     ) {
         Order order = orderService.cancelOrder(principal.memberId(), orderId);
-//        Delivery delivery = orderService.findDeliveryByOrderId(order.getId());
+
         return ResponseEntity.ok(
                 CommonResponse.createSuccess(OrderDetailResponse.from(order))
         );

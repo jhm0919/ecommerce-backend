@@ -34,7 +34,7 @@ public class Sku {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY) // 연관관계 주인, DB에 넣거나 수정할때 여기를 참조, FK
-    @JoinColumn(name = "product_ id", nullable = false)
+    @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
     @Column(name = "sku_code", nullable = false, unique = true, length = 50, updatable = false)

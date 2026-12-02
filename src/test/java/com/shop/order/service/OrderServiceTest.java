@@ -130,9 +130,9 @@ class OrderServiceTest {
             given(orderRepository.findByIdAndMemberIdWithItems(1L, 10L))
                     .willReturn(Optional.of(order));
 
-            Order result = orderService.findOrder(10L, 1L);
+            OrderDetailResponse response = orderService.findOrder(10L, 1L);
 
-            assertThat(result).isEqualTo(order);
+            assertThat(response).isEqualTo(OrderDetailResponse.from(order));
         }
 
         @Test

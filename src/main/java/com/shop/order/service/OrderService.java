@@ -5,6 +5,7 @@ import com.shop.order.domain.Order;
 import com.shop.order.domain.OrderItem;
 import com.shop.order.dto.CreateOrderRequest;
 import com.shop.order.dto.OrderDetailResponse;
+import com.shop.order.dto.OrderResponse;
 import com.shop.order.exception.OrderNotFoundException;
 import com.shop.order.repository.OrderRepository;
 import com.shop.product.domain.Product;
@@ -85,8 +86,9 @@ public class OrderService {
             description = "회원 주문 목록 조회 처리 시간"
     )
     @Transactional(readOnly = true)
-    public Page<Order> findOrders(Long memberId, Pageable pageable) {
-        return orderRepository.findByMemberId(memberId, pageable);
+    public Page<OrderResponse> findOrders(Long memberId, Pageable pageable) {
+        Page<Order> orders = orderRepository.findByMemberId(memberId, pageable);
+        return orders.map(OrderResponse::from);
     }
 
     @Timed(
@@ -94,9 +96,10 @@ public class OrderService {
             description = "회원 주문 상세 조회 처리 시간"
     )
     @Transactional(readOnly = true)
-    public Order findOrder(Long memberId, Long orderId) {
-        return orderRepository.findByIdAndMemberIdWithItems(orderId, memberId)
+    public OrderDetailResponse findOrder(Long memberId, Long orderId) {
+        Order order = orderRepository.findByIdAndMemberIdWithItems(orderId, memberId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
+        return OrderDetailResponse.from(order);
     }
 
     // ─────────────────────────────────────

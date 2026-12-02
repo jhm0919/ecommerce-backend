@@ -46,6 +46,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             SELECT DISTINCT o
             FROM Order o
             JOIN FETCH o.items
+            WHERE o.id = :orderId
+              AND o.memberId = :memberId
             """)
     Optional<Order> findByIdAndMemberIdWithItems(
             @Param("orderId") Long orderId,
@@ -98,7 +100,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     );
 
     @Query("""
-        SELECT o FROM Order o
+        SELECT o 
+        FROM Order o
+        LEFT JOIN FETCH o.items
         WHERE (:status IS NULL OR o.status = :status)
         AND (:from IS NULL OR o.createdAt >= :from)
         AND (:to IS NULL OR o.createdAt <= :to)

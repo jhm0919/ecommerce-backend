@@ -49,7 +49,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 JOIN FETCH p.skus
                 WHERE p.id = :productId
     """)
-    Optional<Product> findByIdWithPessimistic(@Param("productId") Long productId);
+    Optional<Product> findByIdWithPessimistic(@Param("productId") Long productId); // 상품 목록 조회 (비관적 락)
 
     @Query("""
                 SELECT DISTINCT p
@@ -57,7 +57,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 JOIN FETCH p.skus
                 WHERE p.id = :productId
             """)
-    Optional<Product> findByIdWithSkus(@Param("productId") Long productId);
+    Optional<Product> findByIdWithSkus(@Param("productId") Long productId); // 상품 상세 조회 (SKU 포함)
 
 
     boolean existsByCategoryId(Long categoryId);
