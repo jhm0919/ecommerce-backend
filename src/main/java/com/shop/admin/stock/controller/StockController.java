@@ -25,7 +25,7 @@ public class StockController {
             @ApiResponse(responseCode = "400", description = "단종 상품"),
             @ApiResponse(responseCode = "404", description = "상품 또는 SKU 없음")
     })
-    @PostMapping("/{productId}/skus/{skuId}/stock/increase")
+    @PatchMapping("/{productId}/skus/{skuId}/increase")
     public ResponseEntity<Void> increaseSkuStock(
             @PathVariable Long productId,
             @PathVariable Long skuId,
@@ -41,7 +41,7 @@ public class StockController {
             @ApiResponse(responseCode = "400", description = "재고 부족"),
             @ApiResponse(responseCode = "404", description = "상품 또는 SKU 없음")
     })
-    @PostMapping("/{productId}/skus/{skuId}/stock/decrease")
+    @PatchMapping("/{productId}/skus/{skuId}/decrease")
     public ResponseEntity<Void> decreaseSkuStock(
             @PathVariable Long productId,
             @PathVariable Long skuId,
