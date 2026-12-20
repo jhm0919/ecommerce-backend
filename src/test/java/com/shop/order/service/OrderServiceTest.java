@@ -2,6 +2,10 @@ package com.shop.order.service;
 
 import com.shop.order.domain.Order;
 import com.shop.order.domain.OrderItem;
+import com.shop.cart.domain.Cart;
+import com.shop.cart.domain.CartItem;
+import com.shop.cart.repository.CartRepository;
+import com.shop.order.dto.CreateCartOrderRequest;
 import com.shop.order.dto.CreateOrderRequest;
 import com.shop.order.dto.OrderDetailResponse;
 import com.shop.order.exception.InsufficientStockException;
@@ -22,6 +26,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +42,7 @@ class OrderServiceTest {
 
     @Mock private OrderRepository orderRepository;
     @Mock private ProductRepository productRepository;
+    @Mock private CartRepository cartRepository;
 
     Product product;
     Sku sku;
@@ -75,6 +81,21 @@ class OrderServiceTest {
         );
     }
 
+    private CreateCartOrderRequest createCartRequest() {
+        Cart cart = Cart.createFor(1L);
+        cart.addItem(product, sku, 2);
+
+        CartItem cartItem = cart.getItems().get(0);
+        setId(cartItem, 100L);
+
+        given(cartRepository.findByMemberIdWithItems(1L)).willReturn(Optional.of(cart));
+
+        return new CreateCartOrderRequest(List.of(100L),
+                "12345", "서울시 강남구",
+                "홍길동", "010-1234-5678", "문 앞에"
+        );
+    }
+
     @Nested
     @DisplayName("회원 주문 생성")
     class CreateMemberOrderAdmin {
@@ -89,6 +110,25 @@ class OrderServiceTest {
 
 
             OrderDetailResponse orderResponse = orderService.createOrder(1L, createRequest());
+
+            assertThat(orderResponse.orderNumber()).isNotBlank();
+            assertThat(orderResponse.items()).hasSize(1);
+            assertThat(orderResponse.receiverName()).isEqualTo("홍길동");
+            assertThat(sku.getQuantity()).isEqualTo(48);
+
+            verify(orderRepository).save(any(Order.class));
+        }
+
+        @Test
+        @DisplayName("장바구니 선택 항목으로 주문을 생성한다")
+        void createCartOrder() {
+            given(orderRepository.save(any(Order.class)))
+                    .willAnswer(invocation -> invocation.getArgument(0));
+            given(productRepository.findByIdWithPessimistic(1L))
+                    .willReturn(Optional.of(product));
+
+
+            OrderDetailResponse orderResponse = orderService.createCartOrder(1L, createCartRequest());
 
             assertThat(orderResponse.orderNumber()).isNotBlank();
             assertThat(orderResponse.items()).hasSize(1);

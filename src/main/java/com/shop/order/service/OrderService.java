@@ -1,8 +1,13 @@
 package com.shop.order.service;
 
+import com.shop.cart.domain.Cart;
+import com.shop.cart.domain.CartItem;
+import com.shop.cart.exception.CartItemNotFoundException;
 import com.shop.cart.exception.ProductNotPurchasableException;
+import com.shop.cart.repository.CartRepository;
 import com.shop.order.domain.Order;
 import com.shop.order.domain.OrderItem;
+import com.shop.order.dto.CreateCartOrderRequest;
 import com.shop.order.dto.CreateOrderRequest;
 import com.shop.order.dto.OrderDetailResponse;
 import com.shop.order.dto.OrderResponse;
@@ -22,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -30,6 +36,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final CartRepository cartRepository;
 
     // ─────────────────────────────────────
     // 주문 생성
@@ -49,9 +56,6 @@ public class OrderService {
             Product product = productRepository.findByIdWithPessimistic(req.productId())
                     .orElseThrow(() -> new ProductNotFoundException(req.productId()));
 
-//            Product product = productRepository.findById(req.productId())
-//                    .orElseThrow(() -> new ProductNotFoundException(req.productId()));
-
             if (!product.isPurchasable()) { // 상품 상태가 ACTIVE이면 통과
                 throw new ProductNotPurchasableException(product.getId());
             }
@@ -61,6 +65,49 @@ public class OrderService {
             product.decreaseSkuStock(req.skuId(), req.quantity());
 
             items.add(OrderItem.of(product, sku, req.quantity()));
+        }
+
+        Order order = Order.createOrder(
+                memberId,
+                items,
+                request.zipCode(),
+                request.address(),
+                request.receiverName(),
+                request.receiverPhone(),
+                request.memo()
+        );
+        orderRepository.save(order);
+
+        return OrderDetailResponse.from(order);
+    }
+
+    @Transactional
+    public OrderDetailResponse createCartOrder(
+            Long memberId,
+            CreateCartOrderRequest request
+    ) {
+        List<OrderItem> items = new ArrayList<>();
+
+        Cart cart = cartRepository.findByMemberIdWithItems(memberId)
+                .orElseThrow(() -> new CartItemNotFoundException("장바구니가 비어있습니다."));
+
+        List<CartItem> selectedItems = cart.getItems().stream()
+                .filter(item -> request.carteItemIds().contains(item.getId()))
+                .toList();
+
+        for (CartItem cartItem : selectedItems) {
+            Product product = productRepository.findByIdWithPessimistic(cartItem.getProductId())
+                    .orElseThrow(() -> new ProductNotFoundException(cartItem.getProductId()));
+
+            if (!product.isPurchasable()) {
+                throw new ProductNotPurchasableException(product.getId());
+            }
+
+            Sku sku = product.findSkuById(cartItem.getSkuId());
+
+            product.decreaseSkuStock(cartItem.getSkuId(), cartItem.getQuantity());
+
+            items.add(OrderItem.of(product, sku, cartItem.getQuantity()));
         }
 
         Order order = Order.createOrder(

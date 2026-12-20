@@ -71,13 +71,13 @@ public class OrderAdminService {
         });
 
         // 전부 통과 시 일괄 확정
-//        for (Order order : orders) {
-//            order.confirm();
-//        }
-        orders.forEach(Order::confirm);
+        for (Order order : orders) {
+            order.confirm();
+        }
+//        orders.forEach(Order::confirm);
 
         List<Long> confirmedIds = orders.stream()
-                .map(com.shop.order.domain.Order::getId)
+                .map(Order::getId)
                 .toList();
 
         return new OrderAdminConfirmResponse(orders.size(), confirmedIds);

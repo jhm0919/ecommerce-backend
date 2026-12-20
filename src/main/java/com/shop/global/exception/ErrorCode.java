@@ -17,7 +17,7 @@ public enum ErrorCode {
 
     // Category
     CATEGORY_HAS_PRODUCTS(HttpStatus.BAD_REQUEST, "CAT001", "상품이 존재하는 카테고리는 삭제할 수 없습니다"),
-    CATEGORY_NOT_FOUND(HttpStatus.BAD_REQUEST, "CAT002", "카테고리를 찾을 수 없습니다"),
+    CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "CAT002", "카테고리를 찾을 수 없습니다"),
     DUPLICATE_CATEGORY(HttpStatus.CONFLICT, "CAT003", "이미 존재하는 카테고리입니다"),
 
     // Order

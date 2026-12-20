@@ -2,6 +2,7 @@ package com.shop.order.controller;
 
 import com.shop.global.response.CommonResponse;
 import com.shop.order.domain.Order;
+import com.shop.order.dto.CreateCartOrderRequest;
 import com.shop.order.dto.CreateOrderRequest;
 import com.shop.order.dto.OrderDetailResponse;
 import com.shop.order.dto.OrderResponse;
@@ -48,6 +49,23 @@ public class OrderController {
         return ResponseEntity.status(201)
                 .body(CommonResponse.createSuccess(
                         orderService.createOrder(principal.memberId(), request)
+                ));
+    }
+
+    @Operation(summary = "회원 장바구니 주문 생성", description = "회원의 장바구니에 있는 주문을 생성한다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "주문 생성 성공"),
+            @ApiResponse(responseCode = "400", description = "재고 부족 / 입력값 오류"),
+            @ApiResponse(responseCode = "404", description = "상품 또는 SKU 없음")
+    })
+    @PostMapping("/me/from-cart")
+    public ResponseEntity<CommonResponse<OrderDetailResponse>> createMemberCartOrder(
+            @AuthenticationPrincipal AuthPrincipal principal,
+            @Valid @RequestBody CreateCartOrderRequest request
+    ) {
+        return ResponseEntity.status(201)
+                .body(CommonResponse.createSuccess(
+                        orderService.createCartOrder(principal.memberId(), request)
                 ));
     }
 

@@ -54,8 +54,9 @@ public class CategoryAdminController {
     @Operation(summary = "카테고리 삭제", description = "카테고리를 삭제한다. 상품이 존재하면 삭제 불가.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "삭제 성공"),
-            @ApiResponse(responseCode = "400", description = "상품이 존재하는 카테고리"),
-            @ApiResponse(responseCode = "404", description = "카테고리 없음")
+            @ApiResponse(responseCode = "400", description = "입력값 오류"),
+            @ApiResponse(responseCode = "404", description = "카테고리 없음"),
+            @ApiResponse(responseCode = "409", description = "하위 카테고리가 존재하는 경우 삭제 불가")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
